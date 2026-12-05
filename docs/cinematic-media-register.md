@@ -33,3 +33,27 @@ The five-scene engine uses four CSS-only abstract decorative backgrounds plus th
 
 ## Guided tour implementation
 Optional native dialog, four bilingual steps, real locale-preserving routes, back/next/skip/finish/Escape, focus return, and cinematic playback paused during the tour. Opening a destination exits the tour. The former timeline CTA remains available as a text link. No persistent state or analytics; no external media added. Browser QA includes modal screenshots in all four modes. Photo clearance and final human visual review still required.
+
+## Approved AI-generated cinematic set — 2026-12-06 (Asia/Riyadh)
+
+The project owner approved the five original generated concept-art scenes in the project conversation. This supersedes the four photographic candidates and the earlier abstract-only preview direction for the intended final media set; the previous candidate record remains as historical provenance. No third-party photographs, government video, official portraits or real-world factual evidence are approved or imported by this decision.
+
+| Scene | Desktop WebP (bytes) | Mobile WebP (bytes) |
+|---|---:|---:|
+| qatar | 199250 | 80058 |
+| infrastructure | 213134 | 89840 |
+| energy | 176752 | 72402 |
+| development | 169698 | 68864 |
+| knowledge | 155200 | 63872 |
+
+All ten derivatives were created from the approved 1672 × 941 PNG source images, using WebP quality 88, with desktop dimensions unchanged and mobile resized to 960 × 540. No upscaling. Total desktop bytes 914034; total mobile bytes 375036. All individually within the 220000/100000 byte budgets.
+
+The archive `KOVUNELI_Cinematic_Media_WebP.zip` is saved in the project owner's personal Library at `/KOVUNELI/Cinematic Media V1.1/`. It contains ten WebP files and a manifest with SHA-256 hashes of the source and derivative files. The archive is not yet present in GitHub. Its intended extracted destination is `public/media/cinematic/`; keep the existing SVG. The connected GitHub API currently has no direct local binary upload path; do not reference the images until all files have been uploaded and verified against the manifest.
+
+Required visible disclosure (all five scenes):
+- EN: AI-generated artistic illustrations, not documentary photographs.
+- AR: مشاهد فنية مولّدة بالذكاء الاصطناعي، وليست صورًا توثيقية.
+
+The four place-themed scenes are fictional artistic composites, not representations of the exact Doha skyline, Doha Metro, Ras Laffan or Hamad Port. The knowledge scene is symbolic, not a factual graph. Keep captions thematic, never label artwork as real imagery or infer evidence, operational status, dimensions or locations. No changes to the canonical content, relationships, geographic records, or release authorization. Complete image integrity verification, responsive cropping, actual load measurements, disclosure EN/AR, and Technical QA plus Release Visual QA and human visual review before any release.
+
+Current stage: approved art and optimized asset archive ready; repository binary transfer pending; homepage remains on abstract illustrations until the integration is complete.

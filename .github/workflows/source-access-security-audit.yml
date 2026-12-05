@@ -1,0 +1,53 @@
+name: Source Access and Dependency Audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [develop]
+    paths:
+      - '.github/workflows/source-access-security-audit.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  diagnostic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Probe overdue source URLs (read only)
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const input=fs.readFileSync('data/source-health.ts','utf8');
+          const pattern=/"(https:\/\/[^"]+)":\{checkedOn:"(\d{4}-\d{2}-\d{2})",nextCheckOn:"(\d{4}-\d{2}-\d{2})",status:"([^"]+)"/g;
+          const today=new Date().toISOString().slice(0,10);
+          const targets=[...input.matchAll(pattern)].filter(m=>m[3]<today).map(m=>m[1]);
+          console.log(JSON.stringify({auditDate:today,overdueCount:targets.length}));
+          for(let i=0;i<targets.length;i+=4){
+            await Promise.all(targets.slice(i,i+4).map(async url=>{
+              try{
+                const response=await fetch(url,{redirect:'follow',signal:AbortSignal.timeout(18000),headers:{'User-Agent':'KOVUNELI source-access audit','Cache-Control':'no-cache','Accept':'text/html,application/xhtml+xml,*/*;q=0.8'}});
+                const html=await response.text();
+                const title=(html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]||'').replace(/\s+/g,' ').trim().slice(0,220);
+                const type=response.headers.get('content-type');
+                console.log(JSON.stringify({url,finalUrl:response.url,status:response.status,redirected:response.redirected,contentType:type,title,bytes:Buffer.byteLength(html),observedAt:new Date().toISOString()}));
+              }catch(e){
+                console.log(JSON.stringify({url,error:String(e),cause:e.cause?.code||null,observedAt:new Date().toISOString()}));
+              }
+            }));
+          }
+          NODE
+          echo 'HTTP observations require human content review; no source metadata has been changed.'
+      - name: Dependency audit (all dependencies, no install or fix)
+        shell: bash
+        run: npm audit --package-lock-only --ignore-scripts --json

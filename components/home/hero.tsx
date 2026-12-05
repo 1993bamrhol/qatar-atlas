@@ -5,6 +5,8 @@ import {Button} from "@/components/ui/button";
 import {RelationshipBadge,VerificationBadge} from "@/components/ui/badge";
 import {useLocale} from "@/components/i18n/locale-context";
 import {getDictionary} from "@/lib/dictionary";
+import {GuidedTour} from "@/components/home/guided-tour";
+import Link from "next/link";
 import {CINEMATIC_SCENES,SCENE_INTERVAL_MS,stepScene} from "@/lib/cinematic";
 
 export function Hero(){
@@ -50,7 +52,8 @@ export function Hero(){
         <p className="qa-hero-ar" lang={ar?"en":"ar"} dir={ar?"ltr":"rtl"}>{d.arabic}</p>
         <p className="qa-tagline">{d.tagline}</p>
         <p className="qa-lead">{d.lead}</p>
-        <div className="qa-actions"><Button href={`/${locale}/projects`}>{d.primary}</Button><Button href={`/${locale}/timeline`} variant="secondary">{d.secondary}</Button></div>
+        <div className="qa-actions"><Button href={`/${locale}/projects`}>{d.primary}</Button><GuidedTour locale={locale} onOpen={()=>setPaused(true)}/></div>
+        <Link className="qa-hero-timeline" href={`/${locale}/timeline`}>{d.secondary} <span aria-hidden="true">{ar?"←":"→"}</span></Link>
         <div className="qa-trust"><VerificationBadge status="VERIFIED" locale={locale}/><RelationshipBadge type="DIRECT" locale={locale}/></div>
       </div>
       <div className="qa-cinematic-controls" role="group" aria-label={ar?"التحكم بالمشاهد":"Scene controls"}>

@@ -30,3 +30,6 @@ All external candidates remain outside the repository's public media folder. No 
 
 ## Engine preview implementation
 The five-scene engine uses four CSS-only abstract decorative backgrounds plus the original connected-knowledge SVG. These are explicitly labelled abstract illustrations in EN/AR, not photographic representations of Qatar. No candidate photograph has been imported or approved. The original projects and timeline CTAs remain operational; the Guided Tour is a separate implementation slice. Preview QA covers manual wrap, fixed text, auto advance, pause and reduced motion. Final photographic asset clearance and visual review remain release blockers.
+
+## Guided tour implementation
+Optional native dialog, four bilingual steps, real locale-preserving routes, back/next/skip/finish/Escape, focus return, and cinematic playback paused during the tour. Opening a destination exits the tour. The former timeline CTA remains available as a text link. No persistent state or analytics; no external media added. Browser QA includes modal screenshots in all four modes. Photo clearance and final human visual review still required.

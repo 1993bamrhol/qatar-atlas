@@ -121,6 +121,48 @@ try{
       await page.emulateMedia({reducedMotion:"no-preference"});
     }
 
+
+    // Guided tour: actual native modal, keyboard dismissal, localized route contracts.
+    currentPath=`/${mode.locale}`;
+    await page.goto(base+currentPath,{waitUntil:"networkidle"});
+    const launch=page.locator('[data-tour="open"]');
+    const tour=page.locator(".qa-tour-dialog");
+    if(await launch.count()!==1||await tour.count()!==1)fail(mode.name,"/","guided tour missing");
+    else{
+      if(await tour.isVisible())fail(mode.name,"/","tour must be opt-in");
+      await launch.click();
+      if(!(await tour.isVisible()))fail(mode.name,"/","tour did not open");
+      if(await page.locator(".qa-cinematic").getAttribute("data-playing")!=="false")fail(mode.name,"/","cinematic motion did not pause on tour opening");
+      const destinations=["/projects","/projects/doha-metro","/connections","/sources"];
+      for(let i=0;i<destinations.length;i++){
+        if(await tour.locator("[data-tour-step]").getAttribute("data-tour-step")!==String(i))fail(mode.name,"/","wrong tour step");
+        if(await tour.locator('[data-tour="destination"]').getAttribute("href")!=="/"+mode.locale+destinations[i])fail(mode.name,"/","incorrect tour locale or destination");
+        if(i===0&&!(await tour.locator('[data-tour="back"]').isDisabled()))fail(mode.name,"/","first step back not disabled");
+        const fits=await tour.evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=-1&&r.right<=innerWidth+1&&r.top>=-1&&r.bottom<=innerHeight+1&&el.scrollWidth-el.clientWidth<=2});
+        if(!fits)fail(mode.name,"/","guided tour viewport overflow");
+        if(i===1){
+          await tour.locator('[data-tour="back"]').click();
+          if(await tour.locator("[data-tour-step]").getAttribute("data-tour-step")!=="0")fail(mode.name,"/","tour back failed");
+          await tour.locator('[data-tour="next"]').click();
+        }
+        await tour.locator('[data-tour="next"]').click();
+      }
+      if(await tour.isVisible())fail(mode.name,"/","finish did not close tour");
+      if(!(await launch.evaluate(el=>document.activeElement===el)))fail(mode.name,"/","tour focus not restored");
+      await launch.click();
+      if(await tour.locator("[data-tour-step]").getAttribute("data-tour-step")!=="0")fail(mode.name,"/","tour did not reset");
+      await page.keyboard.press("Escape");
+      if(await tour.isVisible())fail(mode.name,"/","Escape did not dismiss");
+      await launch.click();
+      await tour.locator('[data-tour="skip"]').click();
+      if(await tour.isVisible())fail(mode.name,"/","skip did not close");
+      await launch.click();
+      await page.screenshot({path:`${outDir}/${mode.name}-guided-tour.png`});
+      await tour.locator('[data-tour="next"]').click();
+      await Promise.all([page.waitForURL("**/"+mode.locale+"/projects/doha-metro"),tour.locator('[data-tour="destination"]').click()]);
+      if(await page.locator("main h1").count()!==1)fail(mode.name,"/projects/doha-metro","guided destination missing");
+    }
+
     // Expected 404.
     currentPath=`/${mode.locale}/release-candidate-missing-route`;
     const missing=await page.goto(base+currentPath,{waitUntil:"networkidle"});

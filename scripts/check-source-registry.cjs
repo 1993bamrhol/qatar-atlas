@@ -41,7 +41,7 @@ const digitalAgendaCanonical="https://www.mcit.gov.qa/en/about-us/digital-agenda
 const projects=read("data/projects.ts");
 const digitalAgendaReplacement="https://qna.org.qa/en/news/news-details?date=28%2F05%2F2025&id=qatars-knowledge-transformation-shaping-a-diversified-sustainable-economic-model";
 const digitalAgendaLaunch="https://qna.org.qa/en/news/news-details?date=27%2F02%2F2024&id=0088-ministry-of-communications-and-information-technology-launches-digital-agenda-2030";
-assert(projects.includes('sourceLabel:"QNA · Qatar's Knowledge Transformation (2025)",sourceUrl:"'+digitalAgendaReplacement+'"'),"Digital Agenda project must display the reviewed QNA replacement");
+assert(projects.includes(`sourceLabel:"QNA · Qatar's Knowledge Transformation (2025)",sourceUrl:"${digitalAgendaReplacement}"`),"Digital Agenda project must display the reviewed QNA replacement");
 assert(!projects.includes('sourceUrl:"'+digitalAgendaLegacy+'"'),"Digital Agenda project must not expose the legacy MCIT URL");
 assert(registry.includes('resolveSourceUrlAlias'),"Source registry must resolve the explicit Digital Agenda legacy alias before identity lookup");
 assert(registry.includes('"'+digitalAgendaReplacement+'":"وكالة الأنباء القطرية · التحول المعرفي في قطر (2025)"'),"Digital Agenda Arabic label must match the replacement source");

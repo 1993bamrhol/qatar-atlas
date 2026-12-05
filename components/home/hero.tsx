@@ -1,5 +1,5 @@
 "use client";
-import {useEffect,useState} from "react";
+import {useEffect,useRef,useState} from "react";
 import {Container} from "@/components/layout/container";
 import {Button} from "@/components/ui/button";
 import {RelationshipBadge,VerificationBadge} from "@/components/ui/badge";
@@ -16,6 +16,10 @@ export function Hero(){
   const [reduced,setReduced]=useState(true);
   const [hidden,setHidden]=useState(false);
   const [hovered,setHovered]=useState(false);
+  const [requested,setRequested]=useState<number[]>([0]);
+  const [ready,setReady]=useState<number[]>([]);
+  const media=useRef<HTMLDivElement>(null);
+  function markReady(index:number){setReady(items=>items.includes(index)?items:[...items,index])}
   useEffect(()=>{
     const motion=window.matchMedia("(prefers-reduced-motion: reduce)");
     const syncMotion=()=>setReduced(motion.matches);
@@ -34,16 +38,38 @@ export function Hero(){
     const timer=window.setTimeout(()=>setActive(i=>stepScene(i,1)),SCENE_INTERVAL_MS);
     return ()=>window.clearTimeout(timer);
   },[active,playing]);
+  // Keep visited layers mounted for crossfades. Only request the active scene
+  // and, during autoplay, the next scene once the current image has loaded.
+  useEffect(()=>{
+    setRequested(items=>items.includes(active)?items:[...items,active]);
+    const img=media.current?.querySelector<HTMLImageElement>(`[data-media-index="${active}"] img`);
+    if(img?.complete&&img.naturalWidth>0)setReady(items=>items.includes(active)?items:[...items,active]);
+  },[active]);
+  useEffect(()=>{
+    if(!playing||!ready.includes(active))return;
+    const next=stepScene(active,1);
+    setRequested(items=>items.includes(next)?items:[...items,next]);
+  },[active,playing,ready]);
   function select(index:number){setPaused(true);setActive(index)}
   const scene=CINEMATIC_SCENES[active];
   return <section className="qa-hero qa-cinematic" aria-label={d.eyebrow}
     data-active-scene={active} data-playing={playing}
     onMouseEnter={()=>setHovered(true)} onMouseLeave={()=>setHovered(false)}
     onFocusCapture={event=>{if(event.target.matches(":focus-visible"))setPaused(true)}}>
-    <div className="qa-cinematic-media" aria-hidden="true">
+    <div ref={media} className="qa-cinematic-media" aria-hidden="true">
       {CINEMATIC_SCENES.map((item,index)=><div key={item.id}
-        className={"qa-cinematic-scene qa-cinematic-scene--"+item.id+(index===active?" is-active":"")}
-        />)}
+        data-media-index={index}
+        className={"qa-cinematic-scene qa-cinematic-scene--"+item.id+(index===active?" is-active":"")}>
+        {(index===active||requested.includes(index))&&<picture>
+          <source media="(max-width: 800px)" srcSet={`/media/cinematic/${item.id}-mobile.webp`}/>
+          {/* Native picture selects the exact approved local derivative without a second optimization pass. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`/media/cinematic/${item.id}-desktop.webp`} alt="" width={1672} height={941}
+            fetchPriority={index===0?"high":"low"} decoding="async"
+            onLoad={event=>{event.currentTarget.style.visibility="visible";markReady(index)}}
+            onError={event=>{event.currentTarget.style.visibility="hidden"}}/>
+        </picture>}
+      </div>)}
     </div>
     <Container>
       <div className="qa-cinematic-copy">
@@ -60,7 +86,7 @@ export function Hero(){
         <div className="qa-cinematic-status">
           <span className="qa-cinematic-count" dir="ltr">{String(active+1).padStart(2,"0")} / 05</span>
           <span aria-live={playing?"off":"polite"}>{scene[locale]}</span>
-          <small>{ar?"رسوم تجريدية":"Abstract illustrations"}</small>
+          <small className="qa-cinematic-disclosure">{ar?"مشاهد فنية مولّدة بالذكاء الاصطناعي، وليست صورًا توثيقية.":"AI-generated artistic illustrations, not documentary photographs."}</small>
         </div>
         <div className="qa-cinematic-buttons">
           <button type="button" data-scene-control="previous" aria-label={ar?"المشهد السابق":"Previous scene"} onClick={()=>select(stepScene(active,-1))}><span aria-hidden="true">{ar?"→":"←"}</span></button>

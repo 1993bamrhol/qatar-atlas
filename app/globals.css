@@ -378,3 +378,16 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #D6A6
   .qa-tour-footer{padding:14px 18px 18px;flex-wrap:wrap}
   .qa-tour-footer button{padding-inline:14px}
 }
+
+/* Approved AI concept artwork: keep abstract backgrounds as graceful fallbacks. */
+.qa-cinematic-scene picture,.qa-cinematic-scene picture img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.qa-cinematic-scene picture img{object-fit:cover;object-position:70% center}
+.qa-cinematic-scene--qatar::after{display:none}
+.qa-cinematic-scene--knowledge{background-image:radial-gradient(ellipse at 75% 45%,#652a46,transparent 65%),linear-gradient(145deg,#14080d,#391020)}
+.qa-cinematic-media::after{background:linear-gradient(90deg,rgba(19,7,12,.93) 0%,rgba(25,8,15,.82) 35%,rgba(27,8,15,.64) 49%,rgba(26,7,14,.12) 79%,rgba(26,7,14,.05) 100%),linear-gradient(0deg,#240910 0%,transparent 32%)}
+.qa-locale--ar .qa-cinematic-media::after{background:linear-gradient(270deg,rgba(19,7,12,.93) 0%,rgba(25,8,15,.82) 35%,rgba(27,8,15,.64) 49%,rgba(26,7,14,.12) 79%,rgba(26,7,14,.05) 100%),linear-gradient(0deg,#240910 0%,transparent 32%)}
+.qa-cinematic-status .qa-cinematic-disclosure{font-size:.78rem;line-height:1.55;color:#f3dce5}
+@media(max-width:800px){
+  .qa-cinematic-scene picture img{object-position:76% center}
+  .qa-cinematic-media::after,.qa-locale--ar .qa-cinematic-media::after{background:linear-gradient(0deg,#240910 0%,rgba(25,8,15,.86) 40%,rgba(25,8,15,.70) 100%)}
+}

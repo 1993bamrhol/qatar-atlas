@@ -122,6 +122,34 @@ try{
     }
 
 
+
+    // Actual media rendering: under reduced motion only the opening scene loads initially.
+    currentPath=`/${mode.locale}`;
+    await page.emulateMedia({reducedMotion:"reduce"});
+    await page.goto(base+currentPath,{waitUntil:"networkidle"});
+    const mediaHero=page.locator(".qa-cinematic");
+    const disclosure=mediaHero.locator(".qa-cinematic-disclosure");
+    const expectedDisclosure=mode.locale==="ar"?"مشاهد فنية مولّدة بالذكاء الاصطناعي، وليست صورًا توثيقية.":"AI-generated artistic illustrations, not documentary photographs.";
+    if(!(await disclosure.isVisible())||await disclosure.innerText()!==expectedDisclosure)fail(mode.name,"/","missing localized AI-media disclosure");
+    const initial=await page.evaluate(()=>performance.getEntriesByType("resource").map(e=>new URL(e.name).pathname).filter(p=>p.startsWith("/media/cinematic/")&&p.endsWith(".webp")));
+    const variant=mode.mobile?"mobile":"desktop";
+    if(initial.some(p=>p!=="/media/cinematic/qatar-"+variant+".webp"))fail(mode.name,"/","unexpected initial cinematic image request: "+initial.join(", "));
+    if(await mediaHero.locator(".qa-cinematic-media picture").count()!==1)fail(mode.name,"/","reduced-motion initial scene should mount only one picture");
+    const sceneIds=["qatar","infrastructure","energy","development","knowledge"];
+    for(let i=0;i<sceneIds.length;i++){
+      await mediaHero.locator('[data-scene-index="'+i+'"]').click();
+      await page.waitForFunction(({index,variant,id})=>{
+        const img=document.querySelector('[data-media-index="'+index+'"] img');
+        return img instanceof HTMLImageElement&&img.complete&&img.naturalWidth>0&&img.currentSrc.endsWith("/"+id+"-"+variant+".webp");
+      },{index:i,variant,id:sceneIds[i]},{timeout:10000});
+      const result=await mediaHero.locator('[data-media-index="'+i+'"] img').evaluate(img=>({w:img.naturalWidth,h:img.naturalHeight,src:img.currentSrc}));
+      if(result.w!==(mode.mobile?960:1672)||result.h!==(mode.mobile?540:941))fail(mode.name,"/","incorrect scene dimensions "+JSON.stringify(result));
+      if(await mediaHero.getAttribute("data-active-scene")!==String(i))fail(mode.name,"/","wrong visible scene "+i);
+      await page.evaluate(()=>window.scrollTo(0,0));
+      await page.screenshot({path:`${outDir}/${mode.name}-cinematic-${sceneIds[i]}.png`});
+    }
+    await page.emulateMedia({reducedMotion:"no-preference"});
+
     // Guided tour: actual native modal, keyboard dismissal, localized route contracts.
     currentPath=`/${mode.locale}`;
     await page.goto(base+currentPath,{waitUntil:"networkidle"});

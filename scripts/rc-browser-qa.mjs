@@ -87,6 +87,40 @@ try{
       }
     }
 
+
+    // Cinematic hero behavior, including manual controls and motion preferences.
+    currentPath=`/${mode.locale}`;
+    await page.emulateMedia({reducedMotion:"no-preference"});
+    await page.goto(base+currentPath,{waitUntil:"networkidle"});
+    const hero=page.locator(".qa-cinematic");
+    if(await hero.count()!==1) fail(mode.name,"/","cinematic hero missing");
+    else{
+      const heading=await hero.locator("h1").innerText();
+      await hero.locator('[data-scene-index="0"]').click();
+      await hero.locator('[data-scene-control="previous"]').click();
+      if(await hero.getAttribute("data-active-scene")!=="4") fail(mode.name,"/","previous scene did not wrap");
+      await hero.locator('[data-scene-control="next"]').click();
+      if(await hero.getAttribute("data-active-scene")!=="0") fail(mode.name,"/","next scene did not wrap");
+      await hero.locator('[data-scene-index="2"]').click();
+      if(await hero.getAttribute("data-active-scene")!=="2") fail(mode.name,"/","scene indicator failed");
+      if(await hero.getAttribute("data-playing")!=="false") fail(mode.name,"/","manual selection did not pause");
+      if(await hero.locator("h1").innerText()!==heading) fail(mode.name,"/","fixed headline changed with scene");
+      if(!mode.mobile&&mode.locale==="en"){
+        await hero.locator('[data-scene-control="play"]').click();
+        await page.mouse.move(1,1);
+        await page.waitForFunction(()=>document.querySelector(".qa-cinematic")?.getAttribute("data-playing")==="true",{},{timeout:3000});
+        await page.waitForFunction(()=>document.querySelector(".qa-cinematic")?.getAttribute("data-active-scene")==="3",{},{timeout:8000});
+      }
+      await page.emulateMedia({reducedMotion:"reduce"});
+      await page.waitForFunction(()=>document.querySelector('[data-scene-control="play"]')?.disabled===true,{},{timeout:3000});
+      if(await hero.getAttribute("data-playing")!=="false") fail(mode.name,"/","reduced motion did not stop autoplay");
+      await hero.locator('[data-scene-index="4"]').click();
+      if(await hero.getAttribute("data-active-scene")!=="4") fail(mode.name,"/","manual navigation unavailable under reduced motion");
+      const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
+      if(overflow>2)fail(mode.name,"/","hero overflow "+overflow+"px");
+      await page.emulateMedia({reducedMotion:"no-preference"});
+    }
+
     // Expected 404.
     currentPath=`/${mode.locale}/release-candidate-missing-route`;
     const missing=await page.goto(base+currentPath,{waitUntil:"networkidle"});

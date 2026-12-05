@@ -27,3 +27,6 @@ All external candidates remain outside the repository's public media folder. No 
 
 ## العربية
 الصور الأربع مرشحات وليست مواد معتمدة للنشر. يجب حسم حقوق المصور والأعمال الظاهرة في الصور قبل الاستخدام، وتوثيق الإسناد والتعديلات. المشهد الخامس رسم تجريدي أصلي للمنصة، ولا يعبّر عن علاقات فعلية أو إحداثيات جغرافية. لا يتضمن هذا التحديث تغييرًا في الواجهة الحالية أو تصريحًا بالإطلاق.
+
+## Engine preview implementation
+The five-scene engine uses four CSS-only abstract decorative backgrounds plus the original connected-knowledge SVG. These are explicitly labelled abstract illustrations in EN/AR, not photographic representations of Qatar. No candidate photograph has been imported or approved. The original projects and timeline CTAs remain operational; the Guided Tour is a separate implementation slice. Preview QA covers manual wrap, fixed text, auto advance, pause and reduced motion. Final photographic asset clearance and visual review remain release blockers.

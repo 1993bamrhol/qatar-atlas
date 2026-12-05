@@ -22,8 +22,8 @@ for(const edge of edgeSection.split("\n").filter(x=>x.includes('{id:"e'))){const
 assert(projects.includes("Visit Qatar · Doha Metro Guide"),"Doha Metro supporting source is missing");
 assert(projects.includes("Qatar Free Zones Authority · The Authority"),"QFZ creation supporting source is missing");
 assert(projects.includes("National Artificial Intelligence Strategy for Qatar 2019"),"National AI strategy supporting source is missing");
-assert(projects.includes("MCIT · Fanar at Qatar Economic Forum 2024"),"Fanar supporting source is missing");
-for(const label of ["Visit Qatar · Doha Metro Guide","Qatar Free Zones Authority · The Authority","MCIT · National Artificial Intelligence Strategy for Qatar 2019","MCIT · Fanar at Qatar Economic Forum 2024"]){assert(projectsAr.includes('"'+label+'":{label:'),"Arabic supporting source translation missing: "+label);}
+assert(projects.includes("QNA · Fanar at Qatar Economic Forum 2024"),"Fanar supporting source is missing");
+for(const label of ["Visit Qatar · Doha Metro Guide","Qatar Free Zones Authority · The Authority","MCIT · National Artificial Intelligence Strategy for Qatar 2019","QNA · Fanar at Qatar Economic Forum 2024"]){assert(projectsAr.includes('"'+label+'":{label:'),"Arabic supporting source translation missing: "+label);}
 assert(siteUrl.includes("NEXT_PUBLIC_SITE_URL"),"Site URL helper must support explicit production domain");
 assert(siteUrl.includes("VERCEL_PROJECT_PRODUCTION_URL"),"Site URL helper must support Vercel production domain");
 assert(siteUrl.includes("VERCEL_URL"),"Site URL helper must support Vercel deployment fallback");

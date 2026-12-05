@@ -55,7 +55,7 @@ const labelArByUrl:Record<string,string>={
 "https://www.mcit.gov.qa/en/about-us/digital-agenda-2030":"وزارة الاتصالات وتكنولوجيا المعلومات · الأجندة الرقمية 2030",
 "https://www.mcit.gov.qa/en/artificial-intelligence-committee/":"وزارة الاتصالات وتكنولوجيا المعلومات · لجنة الذكاء الاصطناعي",
 "https://www.mcit.gov.qa/-/media/mcit/documents/strategies/national_artificial_intelligence_strategy_for_qatar_2019_en.pdf":"وزارة الاتصالات وتكنولوجيا المعلومات · الاستراتيجية الوطنية للذكاء الاصطناعي 2019",
-"https://www.mcit.gov.qa/en/news/he-the-minister-we-envision-fanar-as-high-accuracy-arabic-llm-capable-of-processing-and-understanding-natural-arabic":"وزارة الاتصالات وتكنولوجيا المعلومات · فنار في منتدى قطر الاقتصادي 2024",
+"https://qna.org.qa/en/news-bulletins-details?date=16%2F05%2F2024&id=0082-minister-of-communications-and-information-technology-highlights-arabic-ai-project-fanar":"وكالة الأنباء القطرية · فنار في منتدى قطر الاقتصادي 2024",
 "https://visitqatar.com/intl-en/plan-your-trip/getting-around/doha-metro":"زوروا قطر · دليل مترو الدوحة"
 };
 
@@ -72,6 +72,7 @@ function publisher(url:string){
     "lusail.com":["Lusail","لوسيل"],
     "qfz.gov.qa":["Qatar Free Zones Authority","هيئة المناطق الحرة في قطر"],
     "mcit.gov.qa":["Ministry of Communications and Information Technology","وزارة الاتصالات وتكنولوجيا المعلومات"],
+    "qna.org.qa":["Qatar News Agency","وكالة الأنباء القطرية"],
     "visitqatar.com":["Visit Qatar","زوروا قطر"]
   };
   return map[host]??[host,host];

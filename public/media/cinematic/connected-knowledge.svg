@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" fill="none">
+<title>Connected knowledge — abstract decorative artwork</title>
+<defs>
+<linearGradient id="bg" x2="1920" y2="1080" gradientUnits="userSpaceOnUse"><stop stop-color="#14080D"/><stop offset=".58" stop-color="#391020"/><stop offset="1" stop-color="#210B15"/></linearGradient>
+<radialGradient id="halo"><stop stop-color="#AE365B" stop-opacity=".42"/><stop offset="1" stop-color="#AE365B" stop-opacity="0"/></radialGradient>
+<linearGradient id="line" x1="530" y1="920" x2="1780" y2="180" gradientUnits="userSpaceOnUse"><stop stop-color="#B66A82" stop-opacity=".08"/><stop offset=".5" stop-color="#D8B0BE" stop-opacity=".48"/><stop offset="1" stop-color="#E4BCC8" stop-opacity=".12"/></linearGradient>
+<pattern id="grid" width="64" height="64" patternUnits="userSpaceOnUse"><path d="M64 0H0V64" stroke="#EDD2DA" stroke-opacity=".035"/></pattern>
+</defs>
+<rect width="1920" height="1080" fill="url(#bg)"/>
+<rect width="1920" height="1080" fill="url(#grid)"/>
+<ellipse cx="1370" cy="504" rx="690" ry="540" fill="url(#halo)"/>
+<g stroke="#C8849A" stroke-opacity=".16" stroke-width="1.5">
+<ellipse cx="1370" cy="540" rx="520" ry="338" transform="rotate(-28 1370 540)"/>
+<ellipse cx="1370" cy="540" rx="440" ry="280" transform="rotate(34 1370 540)"/>
+<ellipse cx="1370" cy="540" rx="335" ry="335"/>
+<ellipse cx="1370" cy="540" rx="245" ry="245"/>
+</g>
+<g stroke="url(#line)" stroke-width="2">
+<path d="M760 822L995 670 1090 352 1370 540 1522 238 1740 430 1660 790 1370 540 1185 882 995 670 1370 540 1740 430 1870 195"/>
+<path d="M1090 352L1522 238 1660 790 1185 882 760 822M995 670L1740 430M1370 540L1860 921M1090 352L860 180"/>
+</g>
+<g fill="#F0CEDA" stroke="#D59AAE" stroke-width="1.5">
+<circle cx="760" cy="822" r="5" opacity=".45"/><circle cx="995" cy="670" r="7"/><circle cx="1090" cy="352" r="9"/><circle cx="1522" cy="238" r="6"/><circle cx="1740" cy="430" r="8"/><circle cx="1660" cy="790" r="7"/><circle cx="1185" cy="882" r="6"/><circle cx="1870" cy="195" r="4" opacity=".65"/><circle cx="1860" cy="921" r="4" opacity=".6"/><circle cx="860" cy="180" r="4" opacity=".45"/>
+</g>
+<g stroke="#E1AABD" stroke-opacity=".42"><circle cx="1370" cy="540" r="60"/><circle cx="1370" cy="540" r="100"/><circle cx="1370" cy="540" r="138" stroke-dasharray="2 12"/></g>
+<circle cx="1370" cy="540" r="24" fill="#DFAABE"/><circle cx="1370" cy="540" r="10" fill="#FFF1F5"/>
+</svg>

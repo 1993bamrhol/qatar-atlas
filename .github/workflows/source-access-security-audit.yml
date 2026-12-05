@@ -23,7 +23,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
-      - name: Probe overdue source URLs (read only)
+      - name: Probe overdue, review-required and candidate source URLs (read only)
         shell: bash
         run: |
           node --input-type=module <<'NODE'
@@ -31,8 +31,10 @@ jobs:
           const input=fs.readFileSync('data/source-health.ts','utf8');
           const pattern=/"(https:\/\/[^"]+)":\{checkedOn:"(\d{4}-\d{2}-\d{2})",nextCheckOn:"(\d{4}-\d{2}-\d{2})",status:"([^"]+)"/g;
           const today=new Date().toISOString().slice(0,10);
-          const targets=[...input.matchAll(pattern)].filter(m=>m[3]<today).map(m=>m[1]);
-          console.log(JSON.stringify({auditDate:today,overdueCount:targets.length}));
+          const pending=[...input.matchAll(pattern)].filter(m=>m[3]<today||m[4]==='REVIEW_REQUIRED').map(m=>m[1]);
+          const candidates=["https://qna.org.qa/en/news/news-details?date=27%2F02%2F2024&id=0088-ministry-of-communications-and-information-technology-launches-digital-agenda-2030","https://qna.org.qa/en/news/news-details?date=28%2F05%2F2025&id=qatars-knowledge-transformation-shaping-a-diversified-sustainable-economic-model","https://www.almeezan.qa/LawPage.aspx?id=8719&language=ar","https://www.almeezan.qa/LawArticles.aspx?LawArticleID=82384&LawId=8719&language=ar","https://qna.org.qa/en/news/news-details?date=30%2F12%2F2025&id=qatar-views-ai-as-strategic-necessity-for-future-of-economy-institutions-society","https://qna.org.qa/en/news-bulletins-details?date=16%2F05%2F2024&id=0082-minister-of-communications-and-information-technology-highlights-arabic-ai-project-fanar","https://www.hbku.edu.qa/en/news/fanar-launch-world-summit-ai","https://www.mcit.gov.qa/ar/govai-program","https://www.mcit.gov.qa/wp-content/uploads/sites/4/2024/09/digital_agenda_2030_summary_english.pdf","https://www.mcit.gov.qa/en/news/he-the-minister-we-envision-fanar-as-high-accuracy-arabic-llm-capable-of-processing-and-understanding-natural-arabic/"];
+          const targets=[...new Set([...pending,...candidates])];
+          console.log(JSON.stringify({auditDate:today,pendingCount:pending.length,candidateCount:candidates.length,probeCount:targets.length}));
           for(let i=0;i<targets.length;i+=4){
             await Promise.all(targets.slice(i,i+4).map(async url=>{
               try{

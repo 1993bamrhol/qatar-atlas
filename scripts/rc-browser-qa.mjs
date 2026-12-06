@@ -135,6 +135,12 @@ try{
     const variant=mode.mobile?"mobile":"desktop";
     if(initial.some(p=>p!=="/media/cinematic/qatar-"+variant+".webp"))fail(mode.name,"/","unexpected initial cinematic image request: "+initial.join(", "));
     if(await mediaHero.locator(".qa-cinematic-media picture").count()!==1)fail(mode.name,"/","reduced-motion initial scene should mount only one picture");
+    // Assert the controls and full disclosure are inside the opening viewport.
+    await page.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));
+    const fold=await mediaHero.locator(".qa-cinematic-controls").evaluate(el=>{
+      const r=el.getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:innerHeight};
+    });
+    if(fold.top<0||fold.bottom>fold.height+1)fail(mode.name,"/","cinematic controls below opening viewport: "+JSON.stringify(fold));
     const sceneIds=["qatar","infrastructure","energy","development","knowledge"];
     for(let i=0;i<sceneIds.length;i++){
       await mediaHero.locator('[data-scene-index="'+i+'"]').click();
@@ -142,11 +148,41 @@ try{
         const img=document.querySelector('[data-media-index="'+index+'"] img');
         return img instanceof HTMLImageElement&&img.complete&&img.naturalWidth>0&&img.currentSrc.endsWith("/"+id+"-"+variant+".webp");
       },{index:i,variant,id:sceneIds[i]},{timeout:10000});
-      const result=await mediaHero.locator('[data-media-index="'+i+'"] img').evaluate(img=>({w:img.naturalWidth,h:img.naturalHeight,src:img.currentSrc}));
+      const layer=mediaHero.locator('[data-media-index="'+i+'"]');
+      await layer.locator("img").evaluate(img=>img.decode());
+      await page.waitForFunction(index=>{
+        const hero=document.querySelector(".qa-cinematic");
+        const layer=hero?.querySelector('[data-media-index="'+index+'"]');
+        const img=layer?.querySelector("img");
+        return hero?.getAttribute("data-visible-scene")===String(index)&&layer?.getAttribute("data-media-ready")==="true"&&img instanceof HTMLImageElement&&getComputedStyle(img).visibility==="visible"&&Number(getComputedStyle(layer).opacity)===1;
+      },i,{timeout:10000});
+      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+      const result=await layer.locator("img").evaluate(img=>({w:img.naturalWidth,h:img.naturalHeight,src:img.currentSrc}));
       if(result.w!==(mode.mobile?960:1672)||result.h!==(mode.mobile?540:941))fail(mode.name,"/","incorrect scene dimensions "+JSON.stringify(result));
       if(await mediaHero.getAttribute("data-active-scene")!==String(i))fail(mode.name,"/","wrong visible scene "+i);
-      await page.evaluate(()=>window.scrollTo(0,0));
+      await page.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));
+      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
       await page.screenshot({path:`${outDir}/${mode.name}-cinematic-${sceneIds[i]}.png`});
+    }
+    // Simulate a slow scene request and ensure the already decoded opening art stays visible.
+    if(!mode.mobile&&mode.locale==="en"){
+      let release;
+      const gate=new Promise(resolve=>{release=resolve});
+      const routePattern="**/media/cinematic/energy-desktop.webp";
+      await page.route(routePattern,async route=>{await gate;await route.continue()});
+      try{
+        await page.goto(base+currentPath,{waitUntil:"networkidle"});
+        await page.waitForFunction(()=>document.querySelector('[data-media-index="0"]')?.getAttribute("data-media-ready")==="true");
+        const incoming=page.waitForRequest(routePattern);
+        await mediaHero.locator('[data-scene-index="2"]').click();
+        await incoming;
+        if(await mediaHero.getAttribute("data-visible-scene")!=="0")fail(mode.name,"/","previous art replaced before next scene decoded");
+        release();
+        await page.waitForFunction(()=>document.querySelector(".qa-cinematic")?.getAttribute("data-visible-scene")==="2",{},{timeout:10000});
+      }finally{
+        release();
+        await page.unroute(routePattern);
+      }
     }
     await page.emulateMedia({reducedMotion:"no-preference"});
 
@@ -168,6 +204,8 @@ try{
         if(i===0&&!(await tour.locator('[data-tour="back"]').isDisabled()))fail(mode.name,"/","first step back not disabled");
         const fits=await tour.evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=-1&&r.right<=innerWidth+1&&r.top>=-1&&r.bottom<=innerHeight+1&&el.scrollWidth-el.clientWidth<=2});
         if(!fits)fail(mode.name,"/","guided tour viewport overflow");
+        const offset=await tour.evaluate(el=>{const r=el.getBoundingClientRect();return {x:Math.abs(r.left+r.width/2-innerWidth/2),y:Math.abs(r.top+r.height/2-innerHeight/2)}});
+        if(offset.x>2||offset.y>2)fail(mode.name,"/","guided tour not centered: "+JSON.stringify(offset));
         if(i===1){
           await tour.locator('[data-tour="back"]').click();
           if(await tour.locator("[data-tour-step]").getAttribute("data-tour-step")!=="0")fail(mode.name,"/","tour back failed");

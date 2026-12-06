@@ -18,8 +18,25 @@ export function Hero(){
   const [hovered,setHovered]=useState(false);
   const [requested,setRequested]=useState<number[]>([0]);
   const [ready,setReady]=useState<number[]>([]);
+  const [failed,setFailed]=useState<number[]>([]);
+  const [visible,setVisible]=useState(0);
   const media=useRef<HTMLDivElement>(null);
-  function markReady(index:number){setReady(items=>items.includes(index)?items:[...items,index])}
+  function markFailed(index:number){
+    setReady(items=>items.filter(item=>item!==index));
+    setFailed(items=>items.includes(index)?items:[...items,index]);
+  }
+  async function decodeScene(index:number,img:HTMLImageElement){
+    const source=img.currentSrc;
+    try{
+      await img.decode();
+      if(!img.isConnected||img.currentSrc!==source)return;
+      if(!img.naturalWidth)throw Error("Invalid image");
+      setFailed(items=>items.filter(item=>item!==index));
+      setReady(items=>items.includes(index)?items:[...items,index]);
+    }catch{
+      if(img.isConnected&&img.currentSrc===source)markFailed(index);
+    }
+  }
   useEffect(()=>{
     const motion=window.matchMedia("(prefers-reduced-motion: reduce)");
     const syncMotion=()=>setReduced(motion.matches);
@@ -33,17 +50,21 @@ export function Hero(){
     };
   },[]);
   const playing=!paused&&!reduced&&!hidden&&!hovered;
+  const settled=ready.includes(active)||failed.includes(active);
   useEffect(()=>{
-    if(!playing)return;
+    if(settled)setVisible(active);
+  },[active,settled]);
+  useEffect(()=>{
+    if(!playing||!settled||visible!==active)return;
     const timer=window.setTimeout(()=>setActive(i=>stepScene(i,1)),SCENE_INTERVAL_MS);
     return ()=>window.clearTimeout(timer);
-  },[active,playing]);
+  },[active,playing,settled,visible]);
   // Keep visited layers mounted for crossfades. Only request the active scene
   // and, during autoplay, the next scene once the current image has loaded.
   useEffect(()=>{
     setRequested(items=>items.includes(active)?items:[...items,active]);
     const img=media.current?.querySelector<HTMLImageElement>(`[data-media-index="${active}"] img`);
-    if(img?.complete&&img.naturalWidth>0)setReady(items=>items.includes(active)?items:[...items,active]);
+    if(img?.complete&&img.naturalWidth>0)void decodeScene(active,img);
   },[active]);
   useEffect(()=>{
     if(!playing||!ready.includes(active))return;
@@ -51,23 +72,23 @@ export function Hero(){
     setRequested(items=>items.includes(next)?items:[...items,next]);
   },[active,playing,ready]);
   function select(index:number){setPaused(true);setActive(index)}
-  const scene=CINEMATIC_SCENES[active];
+  const scene=CINEMATIC_SCENES[visible];
   return <section className="qa-hero qa-cinematic" aria-label={d.eyebrow}
-    data-active-scene={active} data-playing={playing}
+    data-active-scene={active} data-visible-scene={visible} data-playing={playing}
     onMouseEnter={()=>setHovered(true)} onMouseLeave={()=>setHovered(false)}
     onFocusCapture={event=>{if(event.target.matches(":focus-visible"))setPaused(true)}}>
     <div ref={media} className="qa-cinematic-media" aria-hidden="true">
       {CINEMATIC_SCENES.map((item,index)=><div key={item.id}
-        data-media-index={index}
-        className={"qa-cinematic-scene qa-cinematic-scene--"+item.id+(index===active?" is-active":"")}>
+        data-media-index={index} data-media-ready={ready.includes(index)}
+        className={"qa-cinematic-scene qa-cinematic-scene--"+item.id+(index===visible?" is-active":"")}>
         {(index===active||requested.includes(index))&&<picture>
           <source media="(max-width: 800px)" srcSet={`/media/cinematic/${item.id}-mobile.webp`}/>
           {/* Native picture selects the exact approved local derivative without a second optimization pass. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={`/media/cinematic/${item.id}-desktop.webp`} alt="" width={1672} height={941}
-            fetchPriority={index===0?"high":"low"} decoding="async"
-            onLoad={event=>{event.currentTarget.style.visibility="visible";markReady(index)}}
-            onError={event=>{event.currentTarget.style.visibility="hidden"}}/>
+            fetchPriority={index===0?"high":index===active?"auto":"low"} decoding="async"
+            onLoad={event=>{void decodeScene(index,event.currentTarget)}}
+            onError={()=>markFailed(index)}/>
         </picture>}
       </div>)}
     </div>
@@ -83,8 +104,8 @@ export function Hero(){
         <div className="qa-trust"><VerificationBadge status="VERIFIED" locale={locale}/><RelationshipBadge type="DIRECT" locale={locale}/></div>
       </div>
       <div className="qa-cinematic-controls" role="group" aria-label={ar?"التحكم بالمشاهد":"Scene controls"}>
-        <div className="qa-cinematic-status">
-          <span className="qa-cinematic-count" dir="ltr">{String(active+1).padStart(2,"0")} / 05</span>
+        <div className="qa-cinematic-status" aria-busy={active!==visible}>
+          <span className="qa-cinematic-count" dir="ltr">{String(visible+1).padStart(2,"0")} / 05</span>
           <span aria-live={playing?"off":"polite"}>{scene[locale]}</span>
           <small className="qa-cinematic-disclosure">{ar?"مشاهد فنية مولّدة بالذكاء الاصطناعي، وليست صورًا توثيقية.":"AI-generated artistic illustrations, not documentary photographs."}</small>
         </div>

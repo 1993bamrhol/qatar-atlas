@@ -391,3 +391,37 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #D6A6
   .qa-cinematic-scene picture img{object-position:76% center}
   .qa-cinematic-media::after,.qa-locale--ar .qa-cinematic-media::after{background:linear-gradient(0deg,#240910 0%,rgba(25,8,15,.86) 40%,rgba(25,8,15,.70) 100%)}
 }
+
+/* Final visual polish: explicit modal centering, paint-ready layers and compact first fold. */
+.qa-cinematic-scene picture img{visibility:hidden}
+.qa-cinematic-scene[data-media-ready="true"] picture img{visibility:visible}
+.qa-tour-dialog{position:fixed;inset:0;margin:auto;height:fit-content;max-height:calc(100dvh - 32px)}
+.qa-cinematic{padding-block:clamp(28px,4.8vh,48px) 16px}
+.qa-cinematic>.qa-container{gap:clamp(16px,3.2vh,32px)}
+.qa-cinematic .qa-eyebrow{margin-block:0 12px}
+.qa-cinematic h1{font-size:clamp(3rem,7vw,6.25rem);margin-block:12px 4px}
+.qa-locale--ar .qa-cinematic h1{font-size:clamp(3rem,6.5vw,6rem)}
+.qa-cinematic .qa-hero-ar{font-size:clamp(1.45rem,3.2vw,2.75rem);line-height:1.25;margin-block:4px 0}
+.qa-cinematic .qa-tagline{margin-block:16px 8px;font-size:clamp(1.3rem,2.4vw,2rem);line-height:1.35}
+.qa-cinematic .qa-lead{line-height:1.6}
+.qa-cinematic .qa-actions{margin-top:20px}
+.qa-cinematic .qa-trust{margin-top:8px}
+.qa-cinematic-controls{padding-block-start:12px;gap:4px 24px}
+.qa-cinematic-indicators button{padding-block:6px;min-height:44px}
+@media(min-width:801px){
+  .qa-cinematic>.qa-container{min-height:calc(100svh - 86px - clamp(28px,4.8vh,48px) - 16px)}
+  .qa-cinematic-copy{margin-block:auto}
+}
+@media(max-width:800px){
+  .qa-cinematic{padding-block:26px 12px}
+  .qa-cinematic>.qa-container{gap:20px}
+  .qa-cinematic h1{font-size:clamp(2.6rem,11.5vw,5.5rem)}
+  .qa-locale--ar .qa-cinematic h1{font-size:clamp(2.6rem,10.5vw,5rem)}
+  .qa-cinematic .qa-hero-ar{font-size:clamp(1.5rem,5.8vw,2.5rem)}
+  .qa-cinematic .qa-tagline{font-size:1.25rem;margin-block:14px 8px}
+  .qa-cinematic .qa-actions{margin-top:16px;gap:10px}
+  .qa-cinematic-controls{gap:4px 10px}
+  .qa-cinematic-media::after,.qa-locale--ar .qa-cinematic-media::after{background:linear-gradient(0deg,#240910 0%,rgba(25,8,15,.87) 23%,rgba(25,8,15,.68) 62%,rgba(25,8,15,.50) 100%)}
+  .qa-cinematic-copy{text-shadow:0 1px 5px #180710B0}
+  .qa-cinematic .qa-button--primary{text-shadow:none}
+}

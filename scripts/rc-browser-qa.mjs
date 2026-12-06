@@ -141,6 +141,7 @@ try{
       const r=el.getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:innerHeight};
     });
     if(fold.top<0||fold.bottom>fold.height+1)fail(mode.name,"/","cinematic controls below opening viewport: "+JSON.stringify(fold));
+    const headlineTop=await mediaHero.locator("h1").evaluate(el=>el.getBoundingClientRect().top);
     const sceneIds=["qatar","infrastructure","energy","development","knowledge"];
     for(let i=0;i<sceneIds.length;i++){
       await mediaHero.locator('[data-scene-index="'+i+'"]').click();
@@ -162,6 +163,8 @@ try{
       if(await mediaHero.getAttribute("data-active-scene")!==String(i))fail(mode.name,"/","wrong visible scene "+i);
       await page.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));
       await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+      const currentTop=await mediaHero.locator("h1").evaluate(el=>el.getBoundingClientRect().top);
+      if(Math.abs(currentTop-headlineTop)>2)fail(mode.name,"/","headline position changed between scenes: "+Math.abs(currentTop-headlineTop)+"px");
       await page.screenshot({path:`${outDir}/${mode.name}-cinematic-${sceneIds[i]}.png`});
     }
     // Simulate a slow scene request and ensure the already decoded opening art stays visible.
@@ -206,6 +209,8 @@ try{
         if(!fits)fail(mode.name,"/","guided tour viewport overflow");
         const offset=await tour.evaluate(el=>{const r=el.getBoundingClientRect();return {x:Math.abs(r.left+r.width/2-innerWidth/2),y:Math.abs(r.top+r.height/2-innerHeight/2)}});
         if(offset.x>2||offset.y>2)fail(mode.name,"/","guided tour not centered: "+JSON.stringify(offset));
+        const shadow=await tour.locator("h2").evaluate(el=>getComputedStyle(el).textShadow);
+        if(shadow!=="none")fail(mode.name,"/","guided tour text inherits hero shadow");
         if(i===1){
           await tour.locator('[data-tour="back"]').click();
           if(await tour.locator("[data-tour-step]").getAttribute("data-tour-step")!=="0")fail(mode.name,"/","tour back failed");

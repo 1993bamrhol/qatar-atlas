@@ -425,3 +425,11 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #D6A6
   .qa-cinematic-copy{text-shadow:0 1px 5px #180710B0}
   .qa-cinematic .qa-button--primary{text-shadow:none}
 }
+
+/* Keep modal typography crisp and reserve a stable scene-label area on mobile. */
+.qa-tour-dialog{text-shadow:none}
+@media(max-width:800px){
+  .qa-cinematic-status{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;align-content:start;gap:6px 8px}
+  .qa-cinematic-status>span:nth-child(2){min-block-size:2.6em;line-height:1.3;overflow-wrap:anywhere}
+  .qa-cinematic-status small{grid-column:1/-1;min-block-size:4.65em}
+}

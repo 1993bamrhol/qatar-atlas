@@ -1,5 +1,6 @@
 import {chromium} from "playwright";
 import fs from "node:fs";
+import {auditCorrectiveAccessibility} from "./wp04-accessibility.mjs";
 
 const base=process.env.RC_BASE_URL||"http://127.0.0.1:3000";
 const outDir=process.env.RC_SCREENSHOT_DIR||"artifacts/rc-visual";
@@ -17,6 +18,7 @@ const detailProject="north-field-expansion";
 const routes=["","/leadership",`/leadership/${detailLeader}`,"/projects",`/projects/${detailProject}`,"/timeline","/connections","/map","/methodology","/sources"];
 const screenshotRoutes=[["home",""],["connections","/connections"],["sources","/sources"]];
 const errors=[];
+const accessibilityMeasurements=[];
 
 function fail(mode,route,message){errors.push(`${mode} ${route||"/"}: ${message}`)}
 
@@ -246,6 +248,7 @@ try{
       await page.screenshot({path:`${outDir}/${mode.name}-${label}.png`,fullPage:true});
     }
 
+    await auditCorrectiveAccessibility(page,mode,base,outDir,fail,accessibilityMeasurements);
     await context.close();
   }
 }finally{
@@ -258,6 +261,7 @@ const report={
   modes:modes.map(x=>({name:x.name,viewport:x.viewport})),
   screenshots:fs.readdirSync(outDir).filter(x=>x.endsWith(".png")).sort(),
   errors,
+  accessibilityMeasurements,
 };
 fs.writeFileSync(`${outDir}/report.json`,JSON.stringify(report,null,2));
 

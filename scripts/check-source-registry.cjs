@@ -39,10 +39,12 @@ assert(registry.includes("existing.records.push({...args.record,...(evidence?{ev
 const digitalAgendaLegacy="https://www.mcit.gov.qa/en/nda";
 const digitalAgendaCanonical="https://www.mcit.gov.qa/en/about-us/digital-agenda-2030";
 const projects=read("data/projects.ts");
-assert(projects.includes('sourceLabel:"MCIT · Digital Agenda 2030",sourceUrl:"'+digitalAgendaCanonical+'"'),"Digital Agenda project must display the approved canonical MCIT URL");
+const digitalAgendaReplacement="https://qna.org.qa/en/news/news-details?date=28%2F05%2F2025&id=qatars-knowledge-transformation-shaping-a-diversified-sustainable-economic-model";
+const digitalAgendaLaunch="https://qna.org.qa/en/news/news-details?date=27%2F02%2F2024&id=0088-ministry-of-communications-and-information-technology-launches-digital-agenda-2030";
+assert(projects.includes(`sourceLabel:"QNA · Qatar's Knowledge Transformation (2025)",sourceUrl:"${digitalAgendaReplacement}"`),"Digital Agenda project must display the reviewed QNA replacement");
 assert(!projects.includes('sourceUrl:"'+digitalAgendaLegacy+'"'),"Digital Agenda project must not expose the legacy MCIT URL");
 assert(registry.includes('resolveSourceUrlAlias'),"Source registry must resolve the explicit Digital Agenda legacy alias before identity lookup");
-assert(registry.includes('"'+digitalAgendaCanonical+'":"وزارة الاتصالات وتكنولوجيا المعلومات · الأجندة الرقمية 2030"'),"Digital Agenda Arabic source label must be keyed by the canonical URL");
+assert(registry.includes('"'+digitalAgendaReplacement+'":"وكالة الأنباء القطرية · التحول المعرفي في قطر (2025)"'),"Digital Agenda Arabic label must match the replacement source");
 assert(!registry.includes('"'+digitalAgendaLegacy+'":"وزارة الاتصالات وتكنولوجيا المعلومات · الأجندة الرقمية 2030"'),"Legacy Digital Agenda URL must not remain a displayed Source Registry label key");
 
 const health=read("data/source-health.ts");
@@ -50,9 +52,11 @@ const healthEntries=[...health.matchAll(/"(https:\/\/[^"]+)":\{checkedOn:"(\d{4}
   .map(m=>({url:m[1],checkedOn:m[2],nextCheckOn:m[3],status:m[4]}));
 const healthMap=new Map(healthEntries.map(x=>[x.url,x]));
 assert(health.includes('"'+digitalAgendaLegacy+'":"'+digitalAgendaCanonical+'"'),"Digital Agenda legacy-to-canonical alias mapping must remain explicit");
-assert(healthMap.has(digitalAgendaCanonical),"Canonical Digital Agenda URL must have source-health coverage");
+assert(healthMap.has(digitalAgendaReplacement)&&healthMap.has(digitalAgendaLaunch),"Digital Agenda replacement and launch evidence must have access coverage");
+assert(!healthMap.has(digitalAgendaCanonical),"Unavailable historical MCIT page must not appear as active access-audited evidence");
 assert(!healthMap.has(digitalAgendaLegacy),"Legacy Digital Agenda URL must not create a second source-health identity");
-assert([...external].filter(url=>url===digitalAgendaCanonical).length===1,"Canonical Digital Agenda URL must appear once in canonical evidence URLs");
+assert(external.has(digitalAgendaReplacement)&&external.has(digitalAgendaLaunch),"Reviewed QNA evidence must remain in canonical evidence URLs");
+assert(!external.has(digitalAgendaCanonical),"Unavailable historical MCIT URL must not remain active evidence");
 assert(!external.has(digitalAgendaLegacy),"Legacy Digital Agenda URL must not remain in canonical evidence URLs");
 assert(healthMap.size===healthEntries.length,"Duplicate source-access audit URL detected");
 for(const url of external)assert(healthMap.has(url),"Missing source-access audit: "+url);

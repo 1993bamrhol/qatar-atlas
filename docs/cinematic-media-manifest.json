@@ -1,0 +1,117 @@
+{
+  "origin": "AI-generated original concept artwork approved by project owner; not documentary photographs or factual geographic representations.",
+  "disclosure_en": "AI-generated artistic illustrations, not documentary photographs.",
+  "disclosure_ar": "مشاهد فنية مولّدة بالذكاء الاصطناعي، وليست صورًا توثيقية.",
+  "assets": [
+    {
+      "scene": "qatar",
+      "variant": "desktop",
+      "file": "qatar-desktop.webp",
+      "width": 1672,
+      "height": 941,
+      "bytes": 199250,
+      "quality": 88,
+      "sha256": "aabfa99aeb69c9e39bb8456021b986bdd6c08311730d9651956d3ac94a9d6cec",
+      "original_sha256": "1e6e6406098886e6d546509671a6ab57ccc5eaeb61cde7ceae61fcac3028af9d"
+    },
+    {
+      "scene": "qatar",
+      "variant": "mobile",
+      "file": "qatar-mobile.webp",
+      "width": 960,
+      "height": 540,
+      "bytes": 80058,
+      "quality": 88,
+      "sha256": "681731d90273479ed1080feb5ea08066bead618af5fab7ef60fe32c67aee6689",
+      "original_sha256": "1e6e6406098886e6d546509671a6ab57ccc5eaeb61cde7ceae61fcac3028af9d"
+    },
+    {
+      "scene": "infrastructure",
+      "variant": "desktop",
+      "file": "infrastructure-desktop.webp",
+      "width": 1672,
+      "height": 941,
+      "bytes": 213134,
+      "quality": 88,
+      "sha256": "e728f7cac30037223b65cbf1e3c63faaa21ccf8fbfa4bea45a3f99f9225273ee",
+      "original_sha256": "854f8c650d4bf5f6781f742c45916880302ed42475995435b2ca10c127f5aaf2"
+    },
+    {
+      "scene": "infrastructure",
+      "variant": "mobile",
+      "file": "infrastructure-mobile.webp",
+      "width": 960,
+      "height": 540,
+      "bytes": 89840,
+      "quality": 88,
+      "sha256": "67b56ab724c0d6e1e26c20190cd1b88dbfa91e37d5892446e9f348e07686bd52",
+      "original_sha256": "854f8c650d4bf5f6781f742c45916880302ed42475995435b2ca10c127f5aaf2"
+    },
+    {
+      "scene": "energy",
+      "variant": "desktop",
+      "file": "energy-desktop.webp",
+      "width": 1672,
+      "height": 941,
+      "bytes": 176752,
+      "quality": 88,
+      "sha256": "2adf85d11280dc163873c4cf9bd33e34e960fa325bfda2d4c5561e0772f85eba",
+      "original_sha256": "b2e13fef5df1730c85cefdf5c78f265bfa55a3c149ab2374cbacb27011f43f01"
+    },
+    {
+      "scene": "energy",
+      "variant": "mobile",
+      "file": "energy-mobile.webp",
+      "width": 960,
+      "height": 540,
+      "bytes": 72402,
+      "quality": 88,
+      "sha256": "37983bd0f25bd00431d8e177937887ec277f66f1ea71c78cb9c1c281f309ed81",
+      "original_sha256": "b2e13fef5df1730c85cefdf5c78f265bfa55a3c149ab2374cbacb27011f43f01"
+    },
+    {
+      "scene": "development",
+      "variant": "desktop",
+      "file": "development-desktop.webp",
+      "width": 1672,
+      "height": 941,
+      "bytes": 169698,
+      "quality": 88,
+      "sha256": "bc5b29565488b944020035b53b4f9a6fa7bf3ab7acfed047d6d36b2aaae771a7",
+      "original_sha256": "8ab2ed383660006da43338d60ceb1793fbd488df076bcfeefa6c46bd91156582"
+    },
+    {
+      "scene": "development",
+      "variant": "mobile",
+      "file": "development-mobile.webp",
+      "width": 960,
+      "height": 540,
+      "bytes": 68864,
+      "quality": 88,
+      "sha256": "5233d62296026718f69c36aec2db88c0a509c4fac44e95306a7c3620392fb800",
+      "original_sha256": "8ab2ed383660006da43338d60ceb1793fbd488df076bcfeefa6c46bd91156582"
+    },
+    {
+      "scene": "knowledge",
+      "variant": "desktop",
+      "file": "knowledge-desktop.webp",
+      "width": 1672,
+      "height": 941,
+      "bytes": 155200,
+      "quality": 88,
+      "sha256": "ea5670a8a3dfef598bb0c1add7f52f32df120a3c2dc93f35349f59c191dab01a",
+      "original_sha256": "28328ea950eafd01858ce42fd8993ace467c1de48d4a65c4bc5d46bcb0791dac"
+    },
+    {
+      "scene": "knowledge",
+      "variant": "mobile",
+      "file": "knowledge-mobile.webp",
+      "width": 960,
+      "height": 540,
+      "bytes": 63872,
+      "quality": 88,
+      "sha256": "28fb3d60d965ca5c68a7c9e4f584b6a7964abf9e8e8c29536f5092435565a013",
+      "original_sha256": "28328ea950eafd01858ce42fd8993ace467c1de48d4a65c4bc5d46bcb0791dac"
+    }
+  ]
+}
